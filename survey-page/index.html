@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>نظرسنجی</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="./styles.css" rel="stylesheet">
+</head>
+<body>
+<main class="container">
+    <h1 class="brand">نظرسنجی</h1>
+
+    <section id="participant-section" class="card">
+        <h2 class="section-title">اطلاعات شرکت‌کننده</h2>
+        <form id="participant-form" class="form-grid">
+            <label class="field">
+                <span>نام</span>
+                <input type="text" name="first_name" required autocomplete="given-name" />
+            </label>
+            <label class="field">
+                <span>نام خانوادگی</span>
+                <input type="text" name="last_name" required autocomplete="family-name" />
+            </label>
+            <label class="field">
+                <span>کد ملی</span>
+                <input type="text" name="national_code" required />
+            </label>
+            <label class="field">
+                <span>شماره موبایل</span>
+                <input type="tel" name="phone_number" required autocomplete="tel" />
+            </label>
+            <div class="actions">
+                <button type="submit" class="btn primary" id="start-btn">شروع نظرسنجی</button>
+            </div>
+            
+        </form>
+    </section>
+
+    <section id="survey-section" class="card hidden">
+        <h2 class="section-title">سؤالات</h2>
+        <form id="survey-form" class="stack">
+            <div id="questions-list" class="stack"></div>
+            <div class="actions">
+                <button type="submit" class="btn primary" id="submit-btn">ارسال</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="success-section" class="card hidden">
+        <h2 class="section-title">با تشکر!</h2>
+        <p>پاسخ‌های شما با موفقیت ثبت شد.</p>
+    </section>
+
+    <section id="error-section" class="card hidden">
+        <h2 class="section-title">خطایی رخ داد</h2>
+        <pre id="error-box" class="error-box"></pre>
+    </section>
+</main>
+
+<script src="./app.js"></script>
+</body>
+</html>

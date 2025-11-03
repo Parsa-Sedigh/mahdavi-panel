@@ -1,0 +1,34 @@
+{
+  "kind": "collectionType",
+  "collectionName": "questions",
+  "info": {
+    "singularName": "question",
+    "pluralName": "questions",
+    "displayName": "question"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "text",
+      "required": true
+    },
+    "answer_type": {
+      "type": "enumeration",
+      "required": true,
+      "default": "quantity",
+      "enum": [
+        "quantity",
+        "quality"
+      ]
+    },
+    "surveys": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::survey.survey",
+      "inversedBy": "questions"
+    }
+  }
+}

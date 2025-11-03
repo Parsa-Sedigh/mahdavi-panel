@@ -43,6 +43,12 @@ async function setPublicPermissions(newPermissions) {
     },
   });
 
+  if (!publicRole) {
+    console.warn('Warning: Public role not found. Permissions will not be set.');
+    console.warn('This might happen if database migrations did not complete successfully.');
+    return;
+  }
+
   // Create the new permissions and link them to the public role
   const allPermissionsToCreate = [];
   Object.keys(newPermissions).map((controller) => {
@@ -258,9 +264,50 @@ async function main() {
   const { createStrapi, compileStrapi } = require('@strapi/strapi');
 
   const appContext = await compileStrapi();
-  const app = await createStrapi(appContext).load();
+  const app = await createStrapi(appContext);
+  
+  let loadSucceeded = false;
+  try {
+    await app.load();
+    loadSucceeded = true;
+  } catch (error) {
+    // Handle foreign key constraint errors gracefully
+    // This can happen if the database user doesn't have REFERENCES privilege
+    const isForeignKeyError = 
+      error.code === 'ER_TABLEACCESS_DENIED_ERROR' ||
+      error.errno === 1142 ||
+      (error.sqlMessage && error.sqlMessage.includes('REFERENCES command denied')) ||
+      (error.message && error.message.includes('REFERENCES command denied')) ||
+      (error.toString && error.toString().includes('REFERENCES command denied'));
+    
+    if (isForeignKeyError) {
+      console.warn('⚠️  Warning: Could not create foreign key constraints due to insufficient database privileges.');
+      console.warn('   This usually happens when the database user lacks the REFERENCES privilege.');
+      console.warn('   The application may still work, but foreign key constraints will not be enforced.');
+      console.warn('   To fix this permanently, run on your MySQL server:');
+      console.warn('   GRANT ALL PRIVILEGES ON mahdavi_survey.* TO \'external\'@\'185.140.5.54\';');
+      console.warn('   FLUSH PRIVILEGES;');
+      console.warn('   Attempting to continue with seed operation...');
+      
+      // In Strapi v5, strapi instance might still be available via app.strapi
+      // or app itself might be the strapi instance
+      if (!global.strapi && !app.strapi && typeof app.query !== 'function') {
+        console.error('❌ Error: Strapi failed to initialize. Cannot proceed with seeding.');
+        throw error;
+      }
+    } else {
+      // Re-throw other errors
+      throw error;
+    }
+  }
 
   app.log.level = 'error';
+
+  // Ensure strapi is available globally for seed functions
+  // In Strapi v5, app.strapi contains the strapi instance, or app itself might be it
+  if (!global.strapi) {
+    global.strapi = app.strapi || app;
+  }
 
   await seedExampleApp();
   await app.destroy();
