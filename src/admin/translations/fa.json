@@ -1,0 +1,11 @@
+{
+  "Auth.form.email.label": "شماره موبایل",
+  "Auth.form.email.placeholder": "مثلاً 0912xxxxxxx",
+  "Auth.form.button.login": "ورود",
+  "app.components.LeftMenu.navbrand.title": "پنل مدیریت",
+  "app.components.LeftMenu.navbrand.workplace": "مدیریت محتوا",
+  "global.documentation": "مستندات",
+  "Settings.application.link-to-documentation": "مستندات تنظیمات"
+}
+
+
